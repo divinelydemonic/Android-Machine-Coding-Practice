@@ -1,6 +1,6 @@
 # Android Machine Coding Practice
 
-A structured collection of Android machine coding exercises designed to prepare for SDE-1 / Junior Android Developer interviews.
+A structured collection of Android machine coding exercises designed to prepare for Android Developer interviews.
 
 The repository focuses on building small Android applications, individual features, and practical coding challenges within realistic interview time constraints.
 
