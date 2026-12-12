@@ -1,5 +1,6 @@
 package kr.android.androidlivecodingpractice.exercises.compose.login
 
+import android.util.Patterns
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -34,9 +35,35 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
 
+    var emailError by remember { mutableStateOf<String?>(null) }
+    var passwordError by remember { mutableStateOf<String?>(null) }
+
     val focusController = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
+
+
+    fun validateForm(): Boolean {
+
+        emailError =
+            when {
+                email.isBlank() -> { "Please enter your email" }
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> { "Please enter a valid email" }
+                else -> { null }
+            }
+
+
+        passwordError =
+            when {
+                password.isBlank() -> { "Please enter your password" }
+                (password.length < 8) -> { "Password must be at least 8 characters" }
+                else -> { null }
+
+            }
+
+        return (emailError == null && passwordError == null)
+
+    }
 
     //parent column
     Column(
@@ -44,7 +71,7 @@ fun LoginScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(scrollState)
-            .clickable{
+            .clickable {
                 focusController.clearFocus()
                 keyboardController?.hide()
             }
@@ -89,9 +116,21 @@ fun LoginScreen(
             //email field
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = {
+                    email = it
+                    emailError = null
+                },
                 label = { Text("Enter Email") },
                 shape = RoundedCornerShape(12.dp),
+                isError = emailError != null,
+                supportingText = {
+                    emailError?.let {error ->
+                        Text(
+                            text = error,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next
@@ -115,9 +154,21 @@ fun LoginScreen(
                 //password field
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        passwordError = null
+                    },
                     label = { Text("Enter Password") },
                     shape = RoundedCornerShape(12.dp),
+                    isError = passwordError != null,
+                    supportingText = {
+                        passwordError?.let {error ->
+                            Text(
+                                text = error,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done
@@ -145,9 +196,7 @@ fun LoginScreen(
                     },
                     visualTransformation =
                         if (isPasswordVisible) VisualTransformation.None
-                        else PasswordVisualTransformation(
-                            mask = '*'
-                        ),
+                        else PasswordVisualTransformation(mask = '*'),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
                         focusedTrailingIconColor = MaterialTheme.colorScheme.primary
@@ -173,6 +222,7 @@ fun LoginScreen(
 
         Button(
             onClick = {
+                validateForm()
                 focusController.clearFocus()
                 keyboardController?.hide()
             },
