@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +26,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun LoginScreen(
@@ -41,6 +45,9 @@ fun LoginScreen(
     val focusController = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
+    val coroutineScope = rememberCoroutineScope()
+
+    var isLoading by remember { mutableStateOf(false) }
 
 
     fun validateForm(): Boolean {
@@ -62,6 +69,22 @@ fun LoginScreen(
             }
 
         return (emailError == null && passwordError == null)
+
+    }
+
+    fun login(){
+
+        if (isLoading || !validateForm()) return
+
+        focusController.clearFocus()
+        keyboardController?.hide()
+
+        isLoading = true
+
+        coroutineScope.launch {
+            try { delay(2.seconds) }
+            finally { isLoading = false }
+        }
 
     }
 
@@ -221,21 +244,33 @@ fun LoginScreen(
         }
 
         Button(
-            onClick = {
-                validateForm()
-                focusController.clearFocus()
-                keyboardController?.hide()
-            },
+            onClick = { login() },
             shape = RoundedCornerShape(16.dp),
+            enabled = !isLoading,
+            colors = ButtonDefaults.buttonColors(
+                disabledContainerColor = MaterialTheme.colorScheme.primaryContainer
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
         ) {
-            Text(
-                text = "Login",
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            if (isLoading){
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeCap = StrokeCap.Round,
+                    strokeWidth = 5.dp,
+                    gapSize = 2.5.dp,
+                    trackColor = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+            else {
+                Text(
+                    text = "Login",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
         }
 
         Row(
